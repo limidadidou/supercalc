@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Pro v2.4 — Developer Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'slide-in': 'slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'fade-in': 'fadeIn 0.25s ease-out',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'bounce-short': 'bounceShort 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { transform: 'translateX(20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(99, 102, 241, 0.4)' },
+                            '50%': { boxShadow: '0 0 0 8px rgba(99, 102, 241, 0)' },
+                        },
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-4px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos de Tema Dinâmicos */
+        :root {
+            --bg-desktop: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+            --win-bg: rgba(15, 23, 42, 0.88);
+            --win-border: rgba(148, 163, 184, 0.18);
+            --titlebar-bg: rgba(30, 41, 59, 0.9);
+            --display-bg: rgba(2, 6, 23, 0.7);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --btn-num: rgba(30, 41, 59, 0.8);
+            --btn-num-hover: rgba(51, 65, 85, 0.95);
+            --btn-op: rgba(79, 70, 229, 0.22);
+            --btn-op-hover: rgba(79, 70, 229, 0.38);
+            --btn-op-text: #a5b4fc;
+            --btn-eq: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            --btn-eq-text: #ffffff;
+            --accent: #6366f1;
+            --radius: 1rem;
+            --font-display: 'JetBrains Mono', monospace;
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Tema: Retro Terminal Verde */
+        [data-theme="retro"] {
+            --bg-desktop: radial-gradient(circle at center, #052e16 0%, #021208 100%);
+            --win-bg: #041509;
+            --win-border: #22c55e;
+            --titlebar-bg: #06210e;
+            --display-bg: #020c05;
+            --text-primary: #4ade80;
+            --text-secondary: #15803d;
+            --btn-num: #051f0d;
+            --btn-num-hover: #0b3818;
+            --btn-op: #0a2e14;
+            --btn-op-hover: #14532d;
+            --btn-op-text: #86efac;
+            --btn-eq: #22c55e;
+            --btn-eq-text: #020c05;
+            --accent: #22c55e;
+            --radius: 0.25rem;
+            --font-display: 'JetBrains Mono', monospace;
+            --shadow: 0 0 30px rgba(34, 197, 94, 0.25);
+        }
+
+        /* Tema: Windows Clássico (95/98) */
+        [data-theme="classic"] {
+            --bg-desktop: #008080;
+            --win-bg: #c0c0c0;
+            --win-border: #ffffff;
+            --titlebar-bg: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+            --display-bg: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #404040;
+            --btn-num: #d4d0c8;
+            --btn-num-hover: #e4e0d8;
+            --btn-op: #c0c0c0;
+            --btn-op-hover: #d8d8d8;
+            --btn-op-text: #800000;
+            --btn-eq: #000080;
+            --btn-eq-text: #ffffff;
+            --accent: #000080;
+            --radius: 0px;
+            --font-display: 'Inter', sans-serif;
+            --shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #404040, 4px 4px 0 rgba(0,0,0,0.4);
+        }
+
+        /* Tema: Cyberpunk Neon */
+        [data-theme="cyberpunk"] {
+            --bg-desktop: radial-gradient(circle at 80% 10%, #4a044e 0%, #180828 50%, #090314 100%);
+            --win-bg: rgba(18, 6, 32, 0.92);
+            --win-border: #f0abfc;
+            --titlebar-bg: rgba(45, 10, 68, 0.95);
+            --display-bg: rgba(9, 2, 18, 0.85);
+            --text-primary: #22d3ee;
+            --text-secondary: #e879f9;
+            --btn-num: rgba(34, 12, 58, 0.85);
+            --btn-num-hover: rgba(67, 20, 107, 0.95);
+            --btn-op: rgba(232, 121, 249, 0.2);
+            --btn-op-hover: rgba(232, 121, 249, 0.4);
+            --btn-op-text: #f0abfc;
+            --btn-eq: linear-gradient(135deg, #ec4899 0%, #06b6d4 100%);
+            --btn-eq-text: #ffffff;
+            --accent: #ec4899;
+            --radius: 0.5rem;
+            --font-display: 'JetBrains Mono', monospace;
+            --shadow: 0 0 35px rgba(236, 72, 153, 0.35), 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+
+        body {
+            background: var(--bg-desktop);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.4s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .app-window {
+            background: var(--win-bg);
+            border: 1px solid var(--win-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="classic"] .app-window {
+            border-top: 2px solid #ffffff;
+            border-left: 2px solid #ffffff;
+            border-right: 2px solid #404040;
+            border-bottom: 2px solid #404040;
+            backdrop-filter: none;
+        }
+
+        [data-theme="classic"] .calc-btn {
+            border-top: 2px solid #ffffff;
+            border-left: 2px solid #ffffff;
+            border-right: 2px solid #404040;
+            border-bottom: 2px solid #404040;
+            color: #000000;
+        }
+
+        [data-theme="classic"] .calc-btn:active {
+            border-top: 2px solid #404040;
+            border-left: 2px solid #404040;
+            border-right: 2px solid #ffffff;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        .titlebar {
+            background: var(--titlebar-bg);
+            border-bottom: 1px solid var(--win-border);
+            border-top-left-radius: calc(var(--radius) - 1px);
+            border-top-right-radius: calc(var(--radius) - 1px);
+        }
+
+        [data-theme="classic"] .titlebar {
+            color: #ffffff;
+            border-bottom: none;
+        }
+
+        .display-screen {
+            background: var(--display-bg);
+            border: 1px solid var(--win-border);
+            border-radius: calc(var(--radius) * 0.75);
+            font-family: var(--font-display);
+        }
+
+        [data-theme="classic"] .display-screen {
+            border-top: 2px solid #404040;
+            border-left: 2px solid #404040;
+            border-right: 2px solid #ffffff;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        .calc-btn {
+            background: var(--btn-num);
+            color: var(--text-primary);
+            border-radius: calc(var(--radius) * 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.12s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .calc-btn:hover {
+            background: var(--btn-num-hover);
+            transform: translateY(-1px);
+        }
+
+        .calc-btn:active {
+            transform: scale(0.96);
+        }
+
+        .calc-btn-op {
+            background: var(--btn-op);
+            color: var(--btn-op-text);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .calc-btn-op:hover {
+            background: var(--btn-op-hover);
+        }
+
+        .calc-btn-eq {
+            background: var(--btn-eq);
+            color: var(--btn-eq-text);
+            border: none;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .calc-btn-eq:hover {
+            filter: brightness(1.1);
+        }
+
+        .roman-badge {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: #fef3c7;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.55);
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: var(--accent);
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: var(--accent);
+        }
+
+        /* Modo Bateria Fraca / Glitch */
+        @keyframes flickerGlitch {
+            0%, 100% { opacity: 1; text-shadow: none; transform: translateX(0); }
+            9% { opacity: 0.85; text-shadow: -2px 0 #ef4444, 2px 0 #06b6d4; transform: translateX(-1px); }
+            10% { opacity: 1; text-shadow: none; transform: translateX(0); }
+            48% { opacity: 0.92; text-shadow: 2px 0 #ec4899, -2px 0 #22c55e; transform: translateX(1px); }
+            50% { opacity: 0.55; }
+            52% { opacity: 1; text-shadow: none; transform: translateX(0); }
+            85% { opacity: 0.9; text-shadow: -1px 0 #f59e0b; }
+        }
+        .glitch-active {
+            animation: flickerGlitch 2.4s infinite steps(1);
+        }
+
+        /* Inverter Ecrã (Upside Down) */
+        .upside-down-active {
+            transform: rotate(180deg);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Modo Gravity / Caos */
+        .gravity-btn {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6" data-theme="dark">
+
+    <!-- Notificação Toast Flutuante -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Container Principal da Janela da Aplicação -->
+    <div id="main-app-window" class="app-window w-full max-w-md lg:max-w-fit transition-all duration-300 overflow-hidden flex flex-col">
+        
+        <!-- Barra de Título Customizada -->
+        <div class="titlebar px-4 py-2.5 flex items-center justify-between select-none">
+            <div class="flex items-center gap-2.5">
+                <div class="w-6 h-6 rounded-md bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-400 font-bold text-xs">
+                    ∑
+                </div>
+                <span class="text-xs sm:text-sm font-semibold tracking-wide">Calculadora Pro</span>
+                <span id="dev-mode-badge" class="hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 animate-pulse">
+                    DEV
+                </span>
+                <!-- Indicador de Bateria Fraca (visível no modo glitch) -->
+                <span id="low-battery-badge" class="hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 animate-pulse flex items-center gap-1">
+                    🪫 3%
+                </span>
+            </div>
+
+            <!-- Botões de Janela (Minimizar, Maximizar, Fechar) -->
+            <div class="flex items-center gap-2">
+                <button onclick="showToast('Janela minimizada para a barra de tarefas (simulação)', 'info')" class="w-3 h-3 rounded-full bg-amber-400 hover:bg-amber-300 transition-colors" title="Minimizar"></button>
+                <button onclick="toggleMaximize()" class="w-3 h-3 rounded-full bg-emerald-400 hover:bg-emerald-300 transition-colors" title="Maximizar / Restaurar"></button>
+                <button onclick="showToast('Dica secreta: verifica 62437612 no visor!', 'info')" class="w-3 h-3 rounded-full bg-rose-500 hover:bg-rose-400 transition-colors" title="Fechar"></button>
+            </div>
+        </div>
+
+        <!-- Menu Superior -->
+        <div class="px-4 py-1.5 border-b border-slate-500/15 flex items-center justify-between text-xs opacity-85">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleHistory()" class="hover:opacity-100 opacity-75 transition-opacity flex items-center gap-1">
+                    <span>Histórico</span>
+                </button>
+                <button onclick="showAboutModal()" class="hover:opacity-100 opacity-75 transition-opacity">
+                    <span>Ajuda</span>
+                </button>
+                <button id="menu-dev-btn" onclick="toggleDevPanel()" class="hidden text-amber-400 font-semibold hover:underline flex items-center gap-1">
+                    <span>⚙️ Developer Options</span>
+                </button>
+            </div>
+            <div id="status-indicator" class="flex items-center gap-1.5 text-[11px] font-mono opacity-75">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="mode-label">Padrão</span>
+            </div>
+        </div>
+
+        <!-- Corpo Principal (Layout Flex: Calculadora + Painel Developer Opcional) -->
+        <div class="flex flex-col lg:flex-row">
+            
+            <!-- Coluna da Calculadora -->
+            <div class="p-4 sm:p-5 w-full lg:w-[360px] flex flex-col gap-4 relative">
+                
+                <!-- Visor (Display) -->
+                <div id="display-screen-box" class="display-screen p-4 flex flex-col items-end justify-between min-h-[125px] relative overflow-hidden transition-all duration-300">
+                    <!-- Badges de Modo -->
+                    <div class="absolute top-2.5 left-3 flex flex-wrap gap-1.5">
+                        <div id="roman-indicator" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full roman-badge shadow-sm">
+                            Romano
+                        </div>
+                        <div id="word-indicator" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-cyan-600 text-cyan-50 shadow-sm">
+                            Palavras
+                        </div>
+                        <div id="base-indicator" class="hidden px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">
+                            DEC
+                        </div>
+                    </div>
+
+                    <!-- Expressão Anterior -->
+                    <div id="display-expression" class="text-xs sm:text-sm opacity-60 font-mono min-h-[20px] text-right w-full truncate mt-4">
+                        &nbsp;
+                    </div>
+
+                    <!-- Indicador de Loading (Delay Artificial) -->
+                    <div id="calc-loading" class="hidden text-xs font-mono text-indigo-400 animate-pulse flex items-center gap-1.5 my-1">
+                        <span class="inline-block w-2 h-2 rounded-full bg-indigo-400 animate-ping"></span>
+                        A calcular...
+                    </div>
+
+                    <!-- Valor Atual -->
+                    <div id="display-current" class="text-3xl sm:text-4xl font-bold tracking-tight text-right w-full break-all leading-tight mt-1 transition-all">
+                        0
+                    </div>
+
+                    <!-- Equivalente Árabe (visível no modo romano) -->
+                    <div id="display-arabic-hint" class="hidden text-xs font-mono text-amber-400/90 mt-1.5 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                        Árabe: <span id="arabic-hint-value">0</span>
+                    </div>
+                </div>
+
+                <!-- Painel de Histórico Deslizante -->
+                <div id="history-drawer" class="hidden bg-black/30 border border-slate-500/20 rounded-xl p-3 max-h-40 overflow-y-auto animate-fade-in">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider opacity-70">Histórico de Contas</span>
+                        <button onclick="clearHistory()" class="text-[11px] text-rose-400 hover:underline">Limpar</button>
+                    </div>
+                    <div id="history-list" class="flex flex-col gap-1.5 text-xs font-mono">
+                        <div class="opacity-50 text-center py-2">Sem registos ainda.</div>
+                    </div>
+                </div>
+
+                <!-- Teclado Numérico Padrão (Árabe) -->
+                <div id="keypad-standard" class="grid grid-cols-4 gap-2.5">
+                    <button onclick="clearAll()" class="calc-btn calc-btn-op py-3.5 text-sm font-bold text-rose-400">C</button>
+                    <button onclick="backspace()" class="calc-btn calc-btn-op py-3.5 text-base font-bold" title="Apagar">⌫</button>
+                    <button onclick="applyPercent()" class="calc-btn calc-btn-op py-3.5 text-base font-semibold">%</button>
+                    <button onclick="inputOperator('/')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">÷</button>
+
+                    <button onclick="inputDigit('7')" class="calc-btn py-3.5 text-lg font-semibold">7</button>
+                    <button onclick="inputDigit('8')" class="calc-btn py-3.5 text-lg font-semibold">8</button>
+                    <button onclick="inputDigit('9')" class="calc-btn py-3.5 text-lg font-semibold">9</button>
+                    <button onclick="inputOperator('*')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">×</button>
+
+                    <button onclick="inputDigit('4')" class="calc-btn py-3.5 text-lg font-semibold">4</button>
+                    <button onclick="inputDigit('5')" class="calc-btn py-3.5 text-lg font-semibold">5</button>
+                    <button onclick="inputDigit('6')" class="calc-btn py-3.5 text-lg font-semibold">6</button>
+                    <button onclick="inputOperator('-')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">−</button>
+
+                    <button onclick="inputDigit('1')" class="calc-btn py-3.5 text-lg font-semibold">1</button>
+                    <button onclick="inputDigit('2')" class="calc-btn py-3.5 text-lg font-semibold">2</button>
+                    <button onclick="inputDigit('3')" class="calc-btn py-3.5 text-lg font-semibold">3</button>
+                    <button onclick="inputOperator('+')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">+</button>
+
+                    <button onclick="toggleSign()" class="calc-btn py-3.5 text-base font-semibold">±</button>
+                    <button onclick="inputDigit('0')" class="calc-btn py-3.5 text-lg font-semibold">0</button>
+                    <button onclick="inputDecimal()" class="calc-btn py-3.5 text-xl font-bold">.</button>
+                    <button onclick="calculateResult()" class="calc-btn calc-btn-eq py-3.5 text-xl font-bold">=</button>
+                </div>
+
+                <!-- Teclado Romano (Alternativo) -->
+                <div id="keypad-roman" class="hidden grid grid-cols-4 gap-2.5 animate-fade-in">
+                    <button onclick="clearAll()" class="calc-btn calc-btn-op py-3.5 text-sm font-bold text-rose-400">C</button>
+                    <button onclick="backspace()" class="calc-btn calc-btn-op py-3.5 text-base font-bold" title="Apagar">⌫</button>
+                    <button onclick="inputRoman('M')" class="calc-btn py-3.5 text-lg font-serif font-bold text-amber-400">M</button>
+                    <button onclick="inputOperator('/')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">÷</button>
+
+                    <button onclick="inputRoman('D')" class="calc-btn py-3.5 text-lg font-serif font-bold">D</button>
+                    <button onclick="inputRoman('C')" class="calc-btn py-3.5 text-lg font-serif font-bold">C</button>
+                    <button onclick="inputRoman('L')" class="calc-btn py-3.5 text-lg font-serif font-bold">L</button>
+                    <button onclick="inputOperator('*')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">×</button>
+
+                    <button onclick="inputRoman('X')" class="calc-btn py-3.5 text-lg font-serif font-bold">X</button>
+                    <button onclick="inputRoman('V')" class="calc-btn py-3.5 text-lg font-serif font-bold">V</button>
+                    <button onclick="inputRoman('I')" class="calc-btn py-3.5 text-lg font-serif font-bold">I</button>
+                    <button onclick="inputOperator('-')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">−</button>
+
+                    <button onclick="showToast('Em numeração romana clássica não existe zero (0) ou frações.', 'info')" class="calc-btn py-3.5 text-xs font-mono opacity-60">N/A</button>
+                    <button onclick="inputRoman('IV')" class="calc-btn py-3.5 text-sm font-serif font-bold opacity-85">IV</button>
+                    <button onclick="inputRoman('IX')" class="calc-btn py-3.5 text-sm font-serif font-bold opacity-85">IX</button>
+                    <button onclick="inputOperator('+')" class="calc-btn calc-btn-op py-3.5 text-xl font-semibold">+</button>
+
+                    <button onclick="copyResult()" class="calc-btn col-span-2 py-3 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5">
+                        📋 Copiar Resultado
+                    </button>
+                    <button onclick="calculateResult()" class="calc-btn calc-btn-eq col-span-2 py-3 text-xl font-bold">=</button>
+                </div>
+
+                <!-- Painel do Modo Palavras (Aritmética de Texto) -->
+                <div id="keypad-word" class="hidden flex flex-col gap-3 animate-fade-in">
+                    <div class="flex flex-col gap-2 bg-black/25 p-3 rounded-xl border border-white/10">
+                        <input id="word-input-a" type="text" placeholder="Primeira palavra (ex: banana)" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-slate-500/30 text-sm font-mono focus:outline-none focus:border-cyan-400 text-white" />
+                        
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button onclick="setWordOp('+')" id="word-op-+" class="calc-btn calc-btn-op py-2 text-base font-bold ring-1 ring-cyan-400 bg-cyan-500/25 text-cyan-200">+</button>
+                            <button onclick="setWordOp('-')" id="word-op--" class="calc-btn calc-btn-op py-2 text-base font-bold">−</button>
+                            <button onclick="setWordOp('*')" id="word-op-*" class="calc-btn calc-btn-op py-2 text-base font-bold">×</button>
+                            <button onclick="setWordOp('/')" id="word-op-/" class="calc-btn calc-btn-op py-2 text-base font-bold">÷</button>
+                        </div>
+
+                        <input id="word-input-b" type="text" placeholder="Segunda palavra ou número (ex: na ou 3)" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-slate-500/30 text-sm font-mono focus:outline-none focus:border-cyan-400 text-white" />
+                        
+                        <div class="flex items-center justify-between text-[11px] opacity-80 pt-1">
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="checkbox" id="word-add-space" class="accent-cyan-400 rounded">
+                                <span>Adicionar espaço na soma (+)</span>
+                            </label>
+                            <button onclick="clearWordInputs()" class="text-rose-400 hover:underline">Limpar</button>
+                        </div>
+                    </div>
+
+                    <button onclick="calculateWordOperation()" class="calc-btn calc-btn-eq py-3 text-sm font-bold uppercase tracking-wider">
+                        Calcular Palavras (=)
+                    </button>
+
+                    <!-- Exemplos Rápidos -->
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-[10px] font-mono uppercase tracking-wider opacity-60">Exemplos rápidos:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="fillWordExample('fogo', '+', 'gelo')" class="text-[11px] font-mono px-2 py-1 rounded-md bg-white/5 hover:bg-cyan-500/20 border border-white/10 transition-colors">fogo + gelo</button>
+                            <button onclick="fillWordExample('banana', '-', 'na')" class="text-[11px] font-mono px-2 py-1 rounded-md bg-white/5 hover:bg-cyan-500/20 border border-white/10 transition-colors">banana - na</button>
+                            <button onclick="fillWordExample('sol', '*', '3')" class="text-[11px] font-mono px-2 py-1 rounded-md bg-white/5 hover:bg-cyan-500/20 border border-white/10 transition-colors">sol × 3</button>
+                            <button onclick="fillWordExample('javascript', '/', '2')" class="text-[11px] font-mono px-2 py-1 rounded-md bg-white/5 hover:bg-cyan-500/20 border border-white/10 transition-colors">javascript ÷ 2</button>
+                            <button onclick="fillWordExample('ab', '*', 'cd')" class="text-[11px] font-mono px-2 py-1 rounded-md bg-white/5 hover:bg-cyan-500/20 border border-white/10 transition-colors">ab × cd</button>
+                            <button onclick="fillWordExample('casa', '/', 'a')" class="text-[11px] font-mono px-2 py-1 rounded-md bg-white/5 hover:bg-cyan-500/20 border border-white/10 transition-colors">casa ÷ a</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodapé de Atalhos -->
+                <div class="flex items-center justify-between text-[11px] opacity-55 font-mono pt-1">
+                    <span>Teclado físico ativo</span>
+                    <button onclick="copyResult()" class="hover:opacity-100 underline">Copiar visor</button>
+                </div>
+            </div>
+
+            <!-- Painel Avançado: Developer Options (Desbloqueado por 62437612) -->
+            <div id="dev-panel" class="hidden w-full lg:w-[370px] border-t lg:border-t-0 lg:border-l border-slate-500/20 bg-black/20 p-5 flex flex-col gap-4 animate-slide-in">
+                <div class="flex items-center justify-between border-b border-slate-500/20 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🛠️</span>
+                        <div>
+                            <h2 class="text-sm font-bold tracking-wide">Developer Options</h2>
+                            <p class="text-[10px] font-mono text-amber-400">UNLOCKED VIA 62437612</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleDevPanel()" class="text-xs px-2 py-1 rounded hover:bg-white/10 transition-colors" title="Esconder painel">✕</button>
+                </div>
+
+                <!-- Navegação por Abas -->
+                <div class="grid grid-cols-3 gap-1 bg-black/30 p-1 rounded-xl border border-white/10 text-[11px] font-semibold">
+                    <button onclick="switchDevTab('modes')" id="dev-tab-btn-modes" class="py-1.5 rounded-lg bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 transition-all">
+                        Modos
+                    </button>
+                    <button onclick="switchDevTab('visual')" id="dev-tab-btn-visual" class="py-1.5 rounded-lg opacity-70 hover:opacity-100 transition-all">
+                        Visual
+                    </button>
+                    <button onclick="switchDevTab('system')" id="dev-tab-btn-system" class="py-1.5 rounded-lg opacity-70 hover:opacity-100 transition-all">
+                        Sistema
+                    </button>
+                </div>
+
+                <!-- ABA 1: MODOS ESPECIAIS -->
+                <div id="dev-tab-modes" class="flex flex-col gap-3 animate-fade-in">
+                    <!-- Modo Palavras -->
+                    <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-cyan-500/30">
+                        <div>
+                            <div class="text-xs font-bold flex items-center gap-1.5 text-cyan-300">
+                                📝 Modo Palavras (Texto)
+                            </div>
+                            <div class="text-[10px] opacity-65 mt-0.5">Somar, subtrair, multiplicar e dividir palavras</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-word" class="sr-only peer" onchange="toggleWordMode(this.checked)">
+                            <div class="w-10 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+                        </label>
+                    </div>
+
+                    <!-- Modo Números Romanos -->
+                    <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl border border-white/10">
+                        <div>
+                            <div class="text-xs font-bold flex items-center gap-1.5">
+                                🏛️ Modo Números Romanos
+                            </div>
+                            <div class="text-[10px] opacity-65 mt-0.5">Teclado e visor em I, V, X, L, C, D, M</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-roman" class="sr-only peer" onchange="toggleRomanMode(this.checked)">
+                            <div class="w-10 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                        </label>
+                    </div>
+
+                    <!-- Base Numérica Alternativa -->
+                    <div class="flex flex-col gap-1.5 bg-white/5 p-3 rounded-xl border border-white/10">
+                        <label class="text-xs font-semibold flex items-center gap-1.5">
+                            🔢 Base Numérica de Saída
+                        </label>
+                        <select id="select-base" onchange="setNumberBase(this.value)" class="w-full px-3 py-2 rounded-lg bg-black/40 border border-slate-500/30 text-xs font-mono text-white focus:outline-none focus:border-indigo-400">
+                            <option value="10">Decimal (Base 10 — Padrão)</option>
+                            <option value="2">Binário (Base 2)</option>
+                            <option value="16">Hexadecimal (Base 16)</option>
+                            <option value="8">Octal (Base 8)</option>
+                        </select>
+                    </div>
+
+                    <!-- Precisão Decimal -->
+                    <div class="flex flex-col gap-1.5 bg-white/5 p-3 rounded-xl border border-white/10">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold">📐 Precisão Decimal</span>
+                            <span id="precision-value" class="font-mono font-bold text-indigo-400">6 casas</span>
+                        </div>
+                        <input type="range" id="slider-precision" min="0" max="10" value="6" oninput="updatePrecision(this.value)" class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                    </div>
+                </div>
+
+                <!-- ABA 2: VISUAL & TEMAS -->
+                <div id="dev-tab-visual" class="hidden flex flex-col gap-3 animate-fade-in">
+                    <!-- Seletor de Tema Visual -->
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-semibold opacity-85 flex items-center gap-1.5">
+                            🎨 Tema da Aplicação
+                        </label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setTheme('dark')" id="theme-btn-dark" class="text-xs py-2 px-2.5 rounded-lg border border-indigo-500/60 bg-indigo-500/20 font-medium text-left transition-all">
+                                Modern Dark
+                            </button>
+                            <button onclick="setTheme('retro')" id="theme-btn-retro" class="text-xs py-2 px-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-emerald-900/40 font-mono text-left transition-all">
+                                Matrix / Terminal
+                            </button>
+                            <button onclick="setTheme('classic')" id="theme-btn-classic" class="text-xs py-2 px-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-slate-400/30 text-left transition-all">
+                                Win 98/XP
+                            </button>
+                            <button onclick="setTheme('cyberpunk')" id="theme-btn-cyberpunk" class="text-xs py-2 px-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-fuchsia-900/40 text-left transition-all">
+                                Cyberpunk Neon
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fator de Escala da Fonte -->
+                    <div class="flex flex-col gap-1.5 bg-white/5 p-3 rounded-xl border border-white/10">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold">🔤 Escala da Fonte do Visor</span>
+                            <span id="font-scale-value" class="font-mono font-bold text-indigo-400">100%</span>
+                        </div>
+                        <input type="range" id="slider-font-scale" min="65" max="150" value="100" oninput="updateFontScale(this.value)" class="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                    </div>
+
+                    <!-- Modo Gravity / Caos Visual -->
+                    <div class="flex items-center justify-between text-xs px-1">
+                        <span class="font-medium flex items-center gap-1.5">🌀 Modo Gravity / Caos</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-gravity" class="sr-only peer" onchange="toggleGravityMode(this.checked)">
+                            <div class="w-9 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-fuchsia-500"></div>
+                        </label>
+                    </div>
+
+                    <!-- Inverter Ecrã (Upside Down) -->
+                    <div class="flex items-center justify-between text-xs px-1">
+                        <span class="font-medium flex items-center gap-1.5">🙃 Inverter Ecrã (180°)</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-upside" class="sr-only peer" onchange="toggleUpsideDown(this.checked)">
+                            <div class="w-9 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                        </label>
+                    </div>
+
+                    <!-- Modo Bateria Fraca / Glitch -->
+                    <div class="flex items-center justify-between text-xs px-1">
+                        <span class="font-medium flex items-center gap-1.5">🪫 Bateria Fraca / Glitch</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-glitch" class="sr-only peer" onchange="toggleGlitchMode(this.checked)">
+                            <div class="w-9 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ABA 3: SISTEMA & DEBUG -->
+                <div id="dev-tab-system" class="hidden flex flex-col gap-3 animate-fade-in">
+                    <!-- Velocidade de Cálculo / Delay Artificial -->
+                    <div class="flex flex-col gap-1.5 bg-white/5 p-3 rounded-xl border border-white/10">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold">⏳ Delay de Cálculo Artificial</span>
+                            <span id="delay-value" class="font-mono font-bold text-amber-400">0 ms</span>
+                        </div>
+                        <input type="range" id="slider-delay" min="0" max="2000" step="100" value="0" oninput="updateCalcDelay(this.value)" class="w-full accent-amber-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between text-xs px-1">
+                            <span class="font-medium flex items-center gap-1.5">🔊 Som dos Botões (Web Audio)</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggle-sound" checked class="sr-only peer" onchange="toggleSound(this.checked)">
+                                <div class="w-9 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs px-1">
+                            <span class="font-medium flex items-center gap-1.5">🧹 Auto-Limpar Histórico ao Sair</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggle-autoclear" class="sr-only peer" onchange="toggleAutoClear(this.checked)">
+                                <div class="w-9 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs px-1">
+                            <span class="font-medium flex items-center gap-1.5">🐞 Consola de Debug</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggle-debug" class="sr-only peer" onchange="toggleDebugConsole(this.checked)">
+                                <div class="w-9 h-5 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Botões de Exportação -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="exportDebugLogs()" class="py-1.5 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold transition-all">
+                            📋 Copiar Logs
+                        </button>
+                        <button onclick="exportHistory()" class="py-1.5 px-2.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold transition-all">
+                            📜 Copiar Histórico
+                        </button>
+                    </div>
+
+                    <!-- Mini Consola de Debug em Tempo Real -->
+                    <div id="debug-console-box" class="hidden flex flex-col gap-1">
+                        <div class="flex items-center justify-between text-[10px] font-mono opacity-75">
+                            <span>CONSOLE LOGS</span>
+                            <button onclick="clearDebugLogs()" class="hover:underline text-rose-400">Limpar</button>
+                        </div>
+                        <div id="debug-logs" class="bg-black/60 border border-emerald-500/30 rounded-lg p-2.5 h-28 overflow-y-auto font-mono text-[10px] text-emerald-400 flex flex-col gap-1">
+                            <div>> Sistema inicializado.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botão de Repor / Fechar -->
+                <div class="mt-auto pt-2 flex gap-2">
+                    <button onclick="resetDeveloperOptions()" class="flex-1 py-2 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold transition-all">
+                        Repor Tudo
+                    </button>
+                    <button onclick="toggleDevPanel()" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-all">
+                        Ocultar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Ajuda / Sobre -->
+    <div id="about-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="app-window max-w-sm w-full p-5 flex flex-col gap-3 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">Sobre a Calculadora Pro</h3>
+                <button onclick="closeAboutModal()" class="opacity-70 hover:opacity-100">✕</button>
+            </div>
+            <p class="text-xs opacity-80 leading-relaxed">
+                Esta calculadora suporta operações aritméticas completas, histórico local e atalhos de teclado físico.
+            </p>
+            <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-lg p-3 text-xs font-mono">
+                🤫 <strong>Easter Egg:</strong> Digita <span class="text-amber-400 font-bold">62437612</span> e prime <strong>=</strong> (ou Enter) para desbloquear as <em>Developer Options</em>.
+            </div>
+            <button onclick="closeAboutModal()" class="mt-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Script Principal da Aplicação -->
+    <script>
+        // ==========================================
+        // ESTADO DA CALCULADORA
+        // ==========================================
+        const state = {
+            currentInput: '0',
+            previousInput: '',
+            operator: null,
+            shouldResetScreen: false,
+            history: [],
+            // Developer Options
+            devUnlocked: false,
+            devPanelOpen: false,
+            romanMode: false,
+            wordMode: false,
+            wordOp: '+',
+            numberBase: 10,
+            calcDelayMs: 0,
+            gravityMode: false,
+            upsideDown: false,
+            glitchMode: false,
+            fontScale: 100,
+            autoClearHistory: false,
+            decimalPrecision: 6,
+            soundEnabled: true,
+            debugEnabled: false,
+            theme: 'dark'
+        };
+
+        const SECRET_CODE = '62437612';
+
+        // Elementos DOM
+        const displayScreenBox = document.getElementById('display-screen-box');
+        const displayCurrent = document.getElementById('display-current');
+        const displayExpression = document.getElementById('display-expression');
+        const displayArabicHint = document.getElementById('display-arabic-hint');
+        const arabicHintValue = document.getElementById('arabic-hint-value');
+        const calcLoading = document.getElementById('calc-loading');
+        const historyDrawer = document.getElementById('history-drawer');
+        const historyList = document.getElementById('history-list');
+        const devPanel = document.getElementById('dev-panel');
+        const devModeBadge = document.getElementById('dev-mode-badge');
+        const lowBatteryBadge = document.getElementById('low-battery-badge');
+        const menuDevBtn = document.getElementById('menu-dev-btn');
+        const keypadStandard = document.getElementById('keypad-standard');
+        const keypadRoman = document.getElementById('keypad-roman');
+        const keypadWord = document.getElementById('keypad-word');
+        const romanIndicator = document.getElementById('roman-indicator');
+        const wordIndicator = document.getElementById('word-indicator');
+        const baseIndicator = document.getElementById('base-indicator');
+        const modeLabel = document.getElementById('mode-label');
+        const debugLogs = document.getElementById('debug-logs');
+        const debugConsoleBox = document.getElementById('debug-console-box');
+
+        // ==========================================
+        // ÁUDIO (Web Audio API)
+        // ==========================================
+        let audioCtx = null;
+        function playSound(freq = 520, duration = 0.045, type = 'sine') {
+            if (!state.soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Ignorar erros se o browser bloquear áudio automático
+            }
+        }
+
+        function playUnlockChime() {
+            if (!state.soundEnabled) return;
+            setTimeout(() => playSound(523.25, 0.12, 'triangle'), 0);   // C5
+            setTimeout(() => playSound(659.25, 0.12, 'triangle'), 90);  // E5
+            setTimeout(() => playSound(783.99, 0.18, 'triangle'), 180); // G5
+            setTimeout(() => playSound(1046.50, 0.35, 'sine'), 270);    // C6
+        }
+
+        // ==========================================
+        // CONVERSORES: ÁRABE <-> ROMANO
+        // ==========================================
+        function toRoman(num) {
+            const rounded = Math.round(num);
+            if (!isFinite(rounded) || rounded === 0) return 'N (0)';
+            if (rounded < 0) return '-' + toRoman(Math.abs(rounded));
+            if (rounded > 3999) return rounded.toString() + ' (>3999)';
+
+            const lookup = [
+                ['M', 1000], ['CM', 900], ['D', 500], ['CD', 400],
+                ['C', 100], ['XC', 90], ['L', 50], ['XL', 40],
+                ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]
+            ];
+            let result = '';
+            let n = rounded;
+            for (const [symbol, val] of lookup) {
+                while (n >= val) {
+                    result += symbol;
+                    n -= val;
+                }
+            }
+            return result;
+        }
+
+        function fromRoman(str) {
+            if (!str || str === '0' || str === 'N (0)') return 0;
+            const clean = str.toUpperCase().replace(/[^IVXLCDM]/g, '');
+            const map = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+            let total = 0;
+            for (let i = 0; i < clean.length; i++) {
+                const curr = map[clean[i]];
+                const next = map[clean[i + 1]];
+                if (next && curr < next) {
+                    total -= curr;
+                } else {
+                    total += curr;
+                }
+            }
+            return total;
+        }
+
+        // ==========================================
+        // LÓGICA DE VISUALIZAÇÃO
+        // ==========================================
+        function logDebug(msg) {
+            const time = new Date().toLocaleTimeString('pt-PT', { hour12: false });
+            const line = document.createElement('div');
+            line.textContent = `[${time}] > ${msg}`;
+            debugLogs.appendChild(line);
+            debugLogs.scrollTop = debugLogs.scrollHeight;
+        }
+
+        function clearDebugLogs() {
+            debugLogs.innerHTML = '<div>> Logs limpos.</div>';
+        }
+
+        function updateDisplay() {
+            if (state.wordMode) {
+                return;
+            }
+            if (state.romanMode) {
+                const numVal = parseFloat(state.currentInput);
+                if (isNaN(numVal)) {
+                    displayCurrent.textContent = state.currentInput;
+                    arabicHintValue.textContent = '0';
+                } else {
+                    displayCurrent.textContent = numVal === 0 ? 'N' : toRoman(numVal);
+                    arabicHintValue.textContent = formatNumber(numVal);
+                }
+
+                if (state.previousInput && state.operator) {
+                    const prevNum = parseFloat(state.previousInput);
+                    displayExpression.textContent = `${toRoman(prevNum)} ${getOperatorSymbol(state.operator)}`;
+                } else {
+                    displayExpression.textContent = '';
+                }
+            } else {
+                const numVal = parseFloat(state.currentInput);
+                if (state.numberBase !== 10 && !isNaN(numVal) && state.currentInput !== 'Erro' && !state.currentInput.endsWith('.')) {
+                    const intVal = Math.trunc(numVal);
+                    displayCurrent.textContent = intVal.toString(state.numberBase).toUpperCase();
+                } else {
+                    displayCurrent.textContent = state.currentInput;
+                }
+                if (state.previousInput && state.operator) {
+                    displayExpression.textContent = `${state.previousInput} ${getOperatorSymbol(state.operator)}`;
+                } else {
+                    displayExpression.textContent = '';
+                }
+            }
+        }
+
+        function getOperatorSymbol(op) {
+            switch (op) {
+                case '+': return '+';
+                case '-': return '−';
+                case '*': return '×';
+                case '/': return '÷';
+                default: return op;
+            }
+        }
+
+        function formatNumber(num) {
+            if (!isFinite(num)) return 'Erro';
+            const factor = Math.pow(10, state.decimalPrecision);
+            const rounded = Math.round((num + Number.EPSILON) * factor) / factor;
+            return parseFloat(rounded.toFixed(state.decimalPrecision)).toString();
+        }
+
+        // ==========================================
+        // AÇÕES DA CALCULADORA
+        // ==========================================
+        function inputDigit(digit) {
+            playSound(480, 0.035);
+            if (state.shouldResetScreen || state.currentInput === '0' || state.currentInput === 'Erro') {
+                state.currentInput = digit;
+                state.shouldResetScreen = false;
+            } else {
+                if (state.currentInput.length < 16) {
+                    state.currentInput += digit;
+                }
+            }
+            updateDisplay();
+        }
+
+        function inputRoman(symbol) {
+            playSound(420, 0.04, 'triangle');
+            let currentRoman = '';
+            if (!state.shouldResetScreen && state.currentInput !== '0' && state.currentInput !== 'Erro') {
+                currentRoman = toRoman(parseFloat(state.currentInput));
+                if (currentRoman === 'N (0)' || currentRoman.includes('>')) currentRoman = '';
+            }
+            state.shouldResetScreen = false;
+            const combined = currentRoman + symbol;
+            const numericVal = fromRoman(combined);
+            state.currentInput = numericVal.toString();
+            logDebug(`Input Romano: "${combined}" => ${numericVal}`);
+            updateDisplay();
+        }
+
+        function inputDecimal() {
+            if (state.romanMode) return;
+            playSound(560, 0.035);
+            if (state.shouldResetScreen) {
+                state.currentInput = '0.';
+                state.shouldResetScreen = false;
+            } else if (!state.currentInput.includes('.')) {
+                state.currentInput += '.';
+            }
+            updateDisplay();
+        }
+
+        function inputOperator(op) {
+            playSound(620, 0.045);
+            if (state.operator && !state.shouldResetScreen) {
+                calculateResult(true);
+            }
+            state.previousInput = state.currentInput;
+            state.operator = op;
+            state.shouldResetScreen = true;
+            logDebug(`Operador: ${getOperatorSymbol(op)} (Base: ${state.previousInput})`);
+            updateDisplay();
+        }
+
+        function calculateResult(isChained = false) {
+            // Verificar Easter Egg / Código Secreto 62437612
+            if (!isChained && state.currentInput === SECRET_CODE && !state.operator) {
+                unlockDeveloperOptions();
+                return;
+            }
+
+            if (!state.operator || !state.previousInput) {
+                playSound(380, 0.04);
+                return;
+            }
+
+            const a = parseFloat(state.previousInput);
+            const b = parseFloat(state.currentInput);
+            let result = 0;
+
+            switch (state.operator) {
+                case '+': result = a + b; break;
+                case '-': result = a - b; break;
+                case '*': result = a * b; break;
+                case '/':
+                    if (b === 0) {
+                        state.currentInput = 'Erro';
+                        state.operator = null;
+                        state.previousInput = '';
+                        state.shouldResetScreen = true;
+                        playSound(200, 0.15, 'sawtooth');
+                        logDebug('ERRO: Divisão por zero.');
+                        updateDisplay();
+                        return;
+                    }
+                    result = a / b;
+                    break;
+            }
+
+            const formatted = formatNumber(result);
+            const exprText = state.romanMode
+                ? `${toRoman(a)} ${getOperatorSymbol(state.operator)} ${toRoman(b)}`
+                : `${a} ${getOperatorSymbol(state.operator)} ${b}`;
+            const resText = state.romanMode ? toRoman(result) : formatted;
+
+            addToHistory(exprText, resText);
+            logDebug(`Cálculo: ${exprText} = ${formatted}`);
+
+            const finalizeCalc = () => {
+                calcLoading.classList.add('hidden');
+                playSound(720, 0.06, 'sine');
+                state.currentInput = formatted;
+                state.previousInput = '';
+                state.operator = null;
+                state.shouldResetScreen = true;
+
+                if (!isChained) {
+                    displayExpression.textContent = `${exprText} =`;
+                    if (state.romanMode) {
+                        displayCurrent.textContent = resText;
+                        arabicHintValue.textContent = formatted;
+                    } else if (state.numberBase !== 10) {
+                        displayCurrent.textContent = Math.trunc(result).toString(state.numberBase).toUpperCase();
+                    } else {
+                        displayCurrent.textContent = formatted;
+                    }
+                } else {
+                    updateDisplay();
+                }
+            };
+
+            if (!isChained && state.calcDelayMs > 0) {
+                calcLoading.classList.remove('hidden');
+                displayCurrent.textContent = '...';
+                setTimeout(finalizeCalc, state.calcDelayMs);
+            } else {
+                finalizeCalc();
+            }
+        }
+
+        function clearAll() {
+            playSound(340, 0.05);
+            state.currentInput = '0';
+            state.previousInput = '';
+            state.operator = null;
+            state.shouldResetScreen = false;
+            logDebug('Visor limpo (C).');
+            updateDisplay();
+        }
+
+        function backspace() {
+            playSound(360, 0.03);
+            if (state.shouldResetScreen || state.currentInput === 'Erro') {
+                state.currentInput = '0';
+                state.shouldResetScreen = false;
+            } else if (state.romanMode) {
+                let r = toRoman(parseFloat(state.currentInput));
+                if (r === 'N (0)' || r.length <= 1) {
+                    state.currentInput = '0';
+                } else {
+                    r = r.slice(0, -1);
+                    state.currentInput = fromRoman(r).toString();
+                }
+            } else {
+                state.currentInput = state.currentInput.length > 1
+                    ? state.currentInput.slice(0, -1)
+                    : '0';
+            }
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            playSound(450, 0.03);
+            if (state.currentInput === '0' || state.currentInput === 'Erro') return;
+            state.currentInput = (parseFloat(state.currentInput) * -1).toString();
+            updateDisplay();
+        }
+
+        function applyPercent() {
+            playSound(520, 0.04);
+            const val = parseFloat(state.currentInput);
+            if (!isNaN(val)) {
+                state.currentInput = formatNumber(val / 100);
+                logDebug(`Percentagem aplicada: ${state.currentInput}`);
+                updateDisplay();
+            }
+        }
+
+        // ==========================================
+        // HISTÓRICO
+        // ==========================================
+        function addToHistory(expr, res) {
+            state.history.unshift({ expr, res });
+            if (state.history.length > 15) state.history.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (state.history.length === 0) {
+                historyList.innerHTML = '<div class="opacity-50 text-center py-2">Sem registos ainda.</div>';
+                return;
+            }
+            historyList.innerHTML = state.history.map(item => `
+                <div class="flex justify-between items-center py-1 border-b border-white/5 last:border-0">
+                    <span class="opacity-60">${item.expr} =</span>
+                    <span class="font-bold text-indigo-300">${item.res}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleHistory() {
+            historyDrawer.classList.toggle('hidden');
+        }
+
+        function clearHistory() {
+            state.history = [];
+            renderHistory();
+            playSound(300, 0.04);
+        }
+
+        // ==========================================
+        // DEVELOPER OPTIONS (EASTER EGG)
+        // ==========================================
+        function unlockDeveloperOptions() {
+            state.devUnlocked = true;
+            state.devPanelOpen = true;
+            playUnlockChime();
+
+            devPanel.classList.remove('hidden');
+            devModeBadge.classList.remove('hidden');
+            menuDevBtn.classList.remove('hidden');
+
+            showToast('🔓 Developer Options desbloqueadas!', 'success');
+            logDebug('CÓDIGO 62437612 VERIFICADO. Modo Developer ativo.');
+        }
+
+        function toggleDevPanel() {
+            if (!state.devUnlocked) return;
+            state.devPanelOpen = !state.devPanelOpen;
+            devPanel.classList.toggle('hidden', !state.devPanelOpen);
+        }
+
+        function switchDevTab(tabName) {
+            ['modes', 'visual', 'system'].forEach(t => {
+                const content = document.getElementById(`dev-tab-${t}`);
+                const btn = document.getElementById(`dev-tab-btn-${t}`);
+                if (t === tabName) {
+                    content.classList.remove('hidden');
+                    btn.classList.add('bg-indigo-500/30', 'text-indigo-200', 'border', 'border-indigo-400/40');
+                    btn.classList.remove('opacity-70');
+                } else {
+                    content.classList.add('hidden');
+                    btn.classList.remove('bg-indigo-500/30', 'text-indigo-200', 'border', 'border-indigo-400/40');
+                    btn.classList.add('opacity-70');
+                }
+            });
+            playSound(500, 0.03);
+        }
+
+        // ==========================================
+        // MODO PALAVRAS (ARITMÉTICA DE TEXTO)
+        // ==========================================
+        function toggleWordMode(enabled) {
+            state.wordMode = enabled;
+            if (enabled) {
+                if (state.romanMode) {
+                    document.getElementById('toggle-roman').checked = false;
+                    toggleRomanMode(false);
+                }
+                keypadStandard.classList.add('hidden');
+                keypadRoman.classList.add('hidden');
+                keypadWord.classList.remove('hidden');
+                wordIndicator.classList.remove('hidden');
+                modeLabel.textContent = 'Palavras';
+                displayExpression.textContent = 'Aritmética de Texto';
+                displayCurrent.textContent = 'Escreve palavras!';
+                showToast('📝 Modo Palavras ATIVADO!', 'info');
+                logDebug('Modo Palavras: ON');
+            } else {
+                keypadWord.classList.add('hidden');
+                keypadStandard.classList.remove('hidden');
+                wordIndicator.classList.add('hidden');
+                modeLabel.textContent = state.romanMode ? 'Romano' : 'Padrão';
+                updateDisplay();
+                showToast('🔢 Modo Numérico restaurado', 'info');
+                logDebug('Modo Palavras: OFF');
+            }
+        }
+
+        function setWordOp(op) {
+            state.wordOp = op;
+            ['+', '-', '*', '/'].forEach(o => {
+                const btn = document.getElementById(`word-op-${o}`);
+                if (btn) {
+                    if (o === op) {
+                        btn.classList.add('ring-1', 'ring-cyan-400', 'bg-cyan-500/25', 'text-cyan-200');
+                    } else {
+                        btn.classList.remove('ring-1', 'ring-cyan-400', 'bg-cyan-500/25', 'text-cyan-200');
+                    }
+                }
+            });
+            playSound(540, 0.035);
+        }
+
+        function fillWordExample(a, op, b) {
+            document.getElementById('word-input-a').value = a;
+            document.getElementById('word-input-b').value = b;
+            setWordOp(op);
+            calculateWordOperation();
+        }
+
+        function clearWordInputs() {
+            document.getElementById('word-input-a').value = '';
+            document.getElementById('word-input-b').value = '';
+            displayExpression.textContent = 'Aritmética de Texto';
+            displayCurrent.textContent = '—';
+            playSound(340, 0.04);
+        }
+
+        function calculateWordOperation() {
+            const a = (document.getElementById('word-input-a').value || '').trim();
+            const b = (document.getElementById('word-input-b').value || '').trim();
+            const addSpace = document.getElementById('word-add-space').checked;
+
+            if (!a && !b) {
+                showToast('Escreve pelo menos uma palavra!', 'info');
+                return;
+            }
+
+            let res = '';
+            const op = state.wordOp;
+
+            if (op === '+') {
+                res = addSpace ? `${a} ${b}` : `${a}${b}`;
+            } else if (op === '-') {
+                if (b && a.includes(b)) {
+                    res = a.split(b).join('');
+                } else {
+                    const bChars = new Set(b.toLowerCase().split(''));
+                    res = a.split('').filter(ch => !bChars.has(ch.toLowerCase())).join('');
+                }
+                if (res === '') res = '(vazio)';
+            } else if (op === '*') {
+                const n = parseInt(b, 10);
+                if (!isNaN(n) && String(n) === b) {
+                    const clamped = Math.max(0, Math.min(n, 20));
+                    res = a.repeat(clamped) || '(vazio)';
+                } else {
+                    // Produto cartesiano de letras
+                    const pairs = [];
+                    const maxA = a.slice(0, 6);
+                    const maxB = b.slice(0, 6);
+                    for (const chA of maxA) {
+                        for (const chB of maxB) {
+                            pairs.push(chA + chB);
+                        }
+                    }
+                    res = pairs.join(', ') || '(vazio)';
+                }
+            } else if (op === '/') {
+                const n = parseInt(b, 10);
+                if (!isNaN(n) && String(n) === b) {
+                    if (n <= 0) {
+                        res = 'Erro (÷0)';
+                    } else {
+                        const chunkSize = Math.ceil(a.length / n);
+                        const parts = [];
+                        for (let i = 0; i < a.length; i += chunkSize) {
+                            parts.push(a.slice(i, i + chunkSize));
+                        }
+                        res = parts.join(' | ');
+                    }
+                } else if (b) {
+                    res = a.split(b).join(' | ');
+                } else {
+                    res = a;
+                }
+            }
+
+            const exprText = `"${a}" ${getOperatorSymbol(op)} "${b}"`;
+            const execute = () => {
+                calcLoading.classList.add('hidden');
+                displayExpression.textContent = `${exprText} =`;
+                displayCurrent.textContent = res;
+                addToHistory(exprText, res);
+                playSound(720, 0.06, 'sine');
+                logDebug(`Palavras: ${exprText} => ${res}`);
+            };
+
+            if (state.calcDelayMs > 0) {
+                calcLoading.classList.remove('hidden');
+                displayCurrent.textContent = '...';
+                setTimeout(execute, state.calcDelayMs);
+            } else {
+                execute();
+            }
+        }
+
+        // ==========================================
+        // NOVOS PARÂMETROS AVANÇADOS
+        // ==========================================
+        function setNumberBase(base) {
+            state.numberBase = parseInt(base, 10);
+            const names = { 10: 'DEC', 2: 'BIN', 16: 'HEX', 8: 'OCT' };
+            if (state.numberBase === 10) {
+                baseIndicator.classList.add('hidden');
+            } else {
+                baseIndicator.textContent = names[state.numberBase];
+                baseIndicator.classList.remove('hidden');
+            }
+            playSound(560, 0.04);
+            logDebug(`Base numérica alterada para: Base ${base} (${names[base]})`);
+            updateDisplay();
+        }
+
+        function updateFontScale(val) {
+            state.fontScale = parseInt(val, 10);
+            document.getElementById('font-scale-value').textContent = `${val}%`;
+            displayCurrent.style.fontSize = `calc(2rem * ${val / 100})`;
+            logDebug(`Escala da fonte do visor: ${val}%`);
+        }
+
+        function toggleGravityMode(enabled) {
+            state.gravityMode = enabled;
+            document.querySelectorAll('.calc-btn').forEach(btn => {
+                if (enabled) {
+                    btn.classList.add('gravity-btn');
+                } else {
+                    btn.classList.remove('gravity-btn');
+                    btn.style.transform = '';
+                }
+            });
+            showToast(enabled ? '🌀 Modo Gravity/Caos ATIVADO!' : 'Gravity desativado.', 'info');
+            logDebug(`Modo Gravity: ${enabled ? 'ON' : 'OFF'}`);
+        }
+
+        function toggleUpsideDown(enabled) {
+            state.upsideDown = enabled;
+            displayScreenBox.classList.toggle('upside-down-active', enabled);
+            showToast(enabled ? '🙃 Visor invertido (180°)!' : 'Visor normal.', 'info');
+            logDebug(`Inverter Ecrã: ${enabled ? 'ON' : 'OFF'}`);
+        }
+
+        function toggleGlitchMode(enabled) {
+            state.glitchMode = enabled;
+            displayScreenBox.classList.toggle('glitch-active', enabled);
+            lowBatteryBadge.classList.toggle('hidden', !enabled);
+            showToast(enabled ? '🪫 Bateria crítica simulada!' : 'Bateria normal.', 'info');
+            logDebug(`Modo Glitch/Bateria Fraca: ${enabled ? 'ON' : 'OFF'}`);
+        }
+
+        function updateCalcDelay(val) {
+            state.calcDelayMs = parseInt(val, 10);
+            document.getElementById('delay-value').textContent = `${val} ms`;
+            logDebug(`Delay artificial de cálculo: ${val}ms`);
+        }
+
+        function toggleAutoClear(enabled) {
+            state.autoClearHistory = enabled;
+            logDebug(`Auto-limpar histórico ao sair: ${enabled ? 'ON' : 'OFF'}`);
+        }
+
+        function exportDebugLogs() {
+            const text = debugLogs.innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('📋 Logs de debug copiados!', 'success');
+        }
+
+        function exportHistory() {
+            if (state.history.length === 0) {
+                showToast('O histórico está vazio.', 'info');
+                return;
+            }
+            const text = state.history.map(h => `${h.expr} = ${h.res}`).join('\n');
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('📜 Histórico copiado!', 'success');
+        }
+
+        // Efeito físico do Modo Gravity a cada clique nos botões
+        document.addEventListener('click', (e) => {
+            if (state.gravityMode && e.target.closest('.calc-btn')) {
+                const btn = e.target.closest('.calc-btn');
+                const rot = (Math.random() * 14 - 7).toFixed(1);
+                const y = (Math.random() * 6 - 1).toFixed(1);
+                btn.style.transform = `rotate(${rot}deg) translateY(${y}px)`;
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (state.autoClearHistory) {
+                state.history = [];
+            }
+        });
+
+        function toggleRomanMode(enabled) {
+            state.romanMode = enabled;
+            if (enabled) {
+                if (state.wordMode) {
+                    document.getElementById('toggle-word').checked = false;
+                    toggleWordMode(false);
+                }
+                keypadStandard.classList.add('hidden');
+                keypadRoman.classList.remove('hidden');
+                romanIndicator.classList.remove('hidden');
+                displayArabicHint.classList.remove('hidden');
+                modeLabel.textContent = 'Romano';
+                showToast('🏛️ Modo Números Romanos ATIVADO', 'info');
+                logDebug('Modo Números Romanos: ON');
+            } else {
+                keypadStandard.classList.remove('hidden');
+                keypadRoman.classList.add('hidden');
+                romanIndicator.classList.add('hidden');
+                displayArabicHint.classList.add('hidden');
+                modeLabel.textContent = state.wordMode ? 'Palavras' : 'Padrão';
+                showToast('🔢 Modo Numérico Árabe restaurado', 'info');
+                logDebug('Modo Números Romanos: OFF');
+            }
+            updateDisplay();
+        }
+
+        function setTheme(themeName) {
+            state.theme = themeName;
+            document.body.setAttribute('data-theme', themeName);
+            const themes = ['dark', 'retro', 'classic', 'cyberpunk'];
+            themes.forEach(t => {
+                const btn = document.getElementById(`theme-btn-${t}`);
+                if (btn) {
+                    if (t === themeName) {
+                        btn.classList.add('border-indigo-500/80', 'bg-indigo-500/25', 'ring-1', 'ring-indigo-400');
+                    } else {
+                        btn.classList.remove('border-indigo-500/80', 'bg-indigo-500/25', 'ring-1', 'ring-indigo-400');
+                    }
+                }
+            });
+            playSound(580, 0.04);
+            logDebug(`Tema alterado para: ${themeName}`);
+        }
+
+        function updatePrecision(val) {
+            state.decimalPrecision = parseInt(val, 10);
+            document.getElementById('precision-value').textContent = `${val} casas`;
+            logDebug(`Precisão decimal: ${val} casas`);
+        }
+
+        function toggleSound(enabled) {
+            state.soundEnabled = enabled;
+            if (enabled) playSound(600, 0.05);
+        }
+
+        function toggleDebugConsole(enabled) {
+            state.debugEnabled = enabled;
+            debugConsoleBox.classList.toggle('hidden', !enabled);
+            if (enabled) logDebug('Consola de Debug ativada.');
+        }
+
+        function resetDeveloperOptions() {
+            state.romanMode = false;
+            document.getElementById('toggle-roman').checked = false;
+            toggleRomanMode(false);
+
+            state.wordMode = false;
+            document.getElementById('toggle-word').checked = false;
+            toggleWordMode(false);
+
+            document.getElementById('select-base').value = '10';
+            setNumberBase('10');
+
+            setTheme('dark');
+
+            document.getElementById('slider-precision').value = 6;
+            updatePrecision(6);
+
+            document.getElementById('slider-font-scale').value = 100;
+            updateFontScale(100);
+
+            document.getElementById('toggle-gravity').checked = false;
+            toggleGravityMode(false);
+
+            document.getElementById('toggle-upside').checked = false;
+            toggleUpsideDown(false);
+
+            document.getElementById('toggle-glitch').checked = false;
+            toggleGlitchMode(false);
+
+            document.getElementById('slider-delay').value = 0;
+            updateCalcDelay(0);
+
+            document.getElementById('toggle-sound').checked = true;
+            state.soundEnabled = true;
+
+            document.getElementById('toggle-autoclear').checked = false;
+            state.autoClearHistory = false;
+
+            document.getElementById('toggle-debug').checked = false;
+            toggleDebugConsole(false);
+
+            showToast('Opções de programador repostas.', 'info');
+            logDebug('Developer Options repostas para padrão.');
+        }
+
+        // ==========================================
+        // UTILITÁRIOS DE UI
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600/95 border-emerald-400/50 text-white',
+                info: 'bg-slate-800/95 border-slate-500/50 text-slate-100',
+            };
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 animate-fade-in backdrop-blur-md ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function copyResult() {
+            const text = displayCurrent.textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast(`Copiado: "${text}"`, 'info');
+        }
+
+        function toggleMaximize() {
+            const win = document.getElementById('main-app-window');
+            win.classList.toggle('scale-105');
+        }
+
+        function showAboutModal() {
+            document.getElementById('about-modal').classList.remove('hidden');
+        }
+
+        function closeAboutModal() {
+            document.getElementById('about-modal').classList.add('hidden');
+        }
+
+        // Suporte a Teclado Físico
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.key >= '0' && e.key <= '9') {
+                if (state.romanMode || state.wordMode) return;
+                inputDigit(e.key);
+            } else if (['I', 'V', 'X', 'L', 'C', 'D', 'M', 'i', 'v', 'x', 'l', 'c', 'd', 'm'].includes(e.key)) {
+                if (state.romanMode) {
+                    inputRoman(e.key.toUpperCase());
+                } else if (e.key.toLowerCase() === 'c') {
+                    clearAll();
+                }
+            } else if (e.key === '.') {
+                inputDecimal();
+            } else if (['+', '-', '*', '/'].includes(e.key)) {
+                e.preventDefault();
+                inputOperator(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                if (state.wordMode) {
+                    calculateWordOperation();
+                } else {
+                    calculateResult();
+                }
+            } else if (e.key === 'Backspace') {
+                backspace();
+            } else if (e.key === 'Escape') {
+                clearAll();
+                closeAboutModal();
+            } else if (e.key === '%') {
+                applyPercent();
+            }
+        });
+    </script>
+</body>
+</html>
